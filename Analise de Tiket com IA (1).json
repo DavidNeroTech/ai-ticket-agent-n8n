@@ -1,0 +1,119 @@
+{
+  "name": "Analise de Tiket com IA",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ticket-ai",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9af8de1f-97ec-454a-89a9-79c4a22e19c7",
+      "name": "Webhook",
+      "webhookId": "efe63ca6-7a70-4ee4-9018-14fd29ae0f4c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um engenheiro de software sênior especialista em debugging.\n\nAnalise o ticket abaixo e sugira a melhor solução possível.\n\nTítulo:\n{{ $json.titulo }}\n\nDescrição:\n{{ $json.descricao }}\n\nLinguagem:\n{{ $json.linguagem }}\n\nImagem do erro:\n{{ $json.imagem }}\n\nExplique:\n\n- Qual o provável erro\n- Como corrigir\n- Exemplo de código se possível\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e864b3c7-c9dd-4653-bce0-ecefde312244",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        560,
+        0
+      ],
+      "id": "30602039-f878-4c6e-b719-df1b319a8c88",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "0778e32e-6d83-48fa-a32a-912885382bd6",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "qrv8Ml346s4B0tvt",
+          "name": "OpenRouter account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "8f99e09e-9db7-4112-93e2-0f490616e579",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f355c475c6d1659a26e4f1aa46ba196b2a8e906220725771f1e81be398390fb4"
+  },
+  "id": "rWN59dbd9AE_iFa9tt0Aw",
+  "tags": []
+}
